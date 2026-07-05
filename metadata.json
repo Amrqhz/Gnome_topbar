@@ -1,0 +1,8 @@
+{
+  "uuid": "floating-pill@amrqhz.github.io",
+  "name": "Floating Pill Top Bar",
+  "description": "Reshapes the real GNOME panel into a centered floating pill. Clock always visible. Expands on hover to show MPRIS media + system indicators.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "version": 4,
+  "url": "https://github.com/amrqhz/floating-pill"
+}
