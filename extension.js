@@ -139,14 +139,19 @@ export default class FloatingPillExtension extends Extension {
     }
 
     // ── geometry ──────────────────────────────────────────────────────────────
-
+    _getReservedPanelHeight() {
+        return Main.panel?.height ?? 48;
+    }
     _applySize(w, instant = false) {
         const m = Main.layoutManager.primaryMonitor;
         if (!m || !this._panelBox) return;
+
+        const reservedH = this._getReservedPanelHeight();
         const x = m.x + Math.floor((m.width - w) / 2);
-        const y = m.y + TOP_MARGIN;
+        const y = m.y;
+
         if (instant) {
-            this._panelBox.set_size(w, PILL_H);
+            this._panelBox.set_size(w, reservedH);
             this._panelBox.set_position(x, y);
         }
     }
@@ -155,12 +160,16 @@ export default class FloatingPillExtension extends Extension {
         const m = Main.layoutManager.primaryMonitor;
         if (!m || !this._panelBox) return;
 
-        if (this._tweenId) { GLib.source_remove(this._tweenId); this._tweenId = null; }
+        if (this._tweenId) {
+            GLib.source_remove(this._tweenId);
+            this._tweenId = null;
+        }
 
+        const reservedH = this._getReservedPanelHeight();
         const startW = this._panelBox.width || W_COLLAPSED;
         const startX = this._panelBox.x;
         const endX = m.x + Math.floor((m.width - targetW) / 2);
-        const endY = m.y + TOP_MARGIN;
+        const endY = m.y;
         const t0 = GLib.get_monotonic_time() / 1000;
 
         this._tweenId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
@@ -169,9 +178,14 @@ export default class FloatingPillExtension extends Extension {
             const e = 1 - Math.pow(2, -10 * p);
             const w = Math.round(startW + (targetW - startW) * e);
             const x = Math.round(startX + (endX - startX) * e);
-            this._panelBox.set_size(w, PILL_H);
+
+            this._panelBox.set_size(w, reservedH);
             this._panelBox.set_position(x, endY);
-            if (p >= 1) { this._tweenId = null; return GLib.SOURCE_REMOVE; }
+
+            if (p >= 1) {
+                this._tweenId = null;
+                return GLib.SOURCE_REMOVE;
+            }
             return GLib.SOURCE_CONTINUE;
         });
     }
